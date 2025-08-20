@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koşucular İçin Bilimsel Hedef Belirleme Kılavuzu</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .progress-bar { transition: width 0.8s ease-in-out; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .question-card { min-height: 200px; }
+        .score-circle { 
+            background: conic-gradient(from 0deg, #10b981 0deg, #10b981 var(--percentage), #e5e7eb var(--percentage), #e5e7eb 360deg);
+            border-radius: 50%;
+            position: relative;
+        }
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            background: white;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<header class="gradient-bg text-white py-8">
+    <div class="container mx-auto px-4 text-center">
+        <h1 class="text-4xl font-bold mb-2">Koşucular İçin Bilimsel Hedef Belirleme Kılavuzu</h1>
+        <p class="text-xl opacity-90 mb-2">Akıllı Değerlendirme Sistemi</p>
+        <p class="text-sm opacity-75"><strong>Hazırlayan:</strong> Ümit Emre Erdoğan</p>
+        <div class="mt-6 bg-white bg-opacity-20 rounded-lg p-4 max-w-2xl mx-auto">
+            <p class="text-sm">50+ bilimsel araştırma temelinde, kişiselleştirilmiş hedef belirleme stratejinizi keşfedin</p>
+        </div>
+    </div>
+</header>
+
+<main class="container mx-auto px-4 py-8">
+    
+    <!-- Giriş Bölümü -->
+    <div id="intro-section" class="bg-white rounded-lg card-shadow p-8 mb-8">
+        <div class="text-center">
+            <i class="fas fa-running text-5xl text-blue-600 mb-4"></i>
+            <h2 class="text-2xl font-bold mb-4">Bilimsel Temelli Hedef Belirleme</h2>
+            <p class="text-gray-600 mb-6 max-w-2xl mx-auto">
+                Bu kılavuz, Self-Determination Theory, Flow Theory ve Goal Setting Theory gibi kanıtlanmış bilimsel teoriler 
+                temelinde size özel hedef belirleme stratejisi geliştirir. 7 adımda tamamlanan analiz sonunda, 
+                motivasyon profilinize uygun yaklaşımları keşfedeceksiniz.
+            </p>
+            <button onclick="startQuestionnaire()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition duration-300">
+                <i class="fas fa-play mr-2"></i>Analizi Başlat
+            </button>
+        </div>
+    </div>
+
+    <!-- Anket Bölümü -->
+    <div id="questionnaire-section" class="hidden">
+        <div class="bg-white rounded-lg card-shadow p-8 mb-6">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-600">İlerleme</span>
+                    <span class="text-sm font-medium text-gray-600"><span id="current-question">1</span> / 25</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full progress-bar" style="width: 4%"></div>
+                </div>
+            </div>
+            
+            <div id="question-container" class="question-card">
+                <!-- Sorular buraya dinamik olarak yüklenecek -->
+            </div>
+            
+            <div class="flex justify-between mt-8">
+                <button id="prev-btn" onclick="previousQuestion()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-2 rounded-lg font-semibold transition duration-300 disabled:opacity-50" disabled>
+                    <i class="fas fa-chevron-left mr-2"></i>Önceki
+                </button>
+                <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition duration-300 disabled:opacity-50" disabled>
+                    Sonraki<i class="fas fa-chevron-right ml-2"></i>
+                </button>
+                <button id="analyze-btn" onclick="analyzeResults()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold transition duration-300 hidden">
+                    <i class="fas fa-chart-bar mr-2"></i>Sonuçları Analiz Et
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sonuçlar Bölümü -->
+    <div id="results-section" class="hidden fade-in">
+        <!-- Skor Özeti -->
+        <div class="bg-white rounded-lg card-shadow p-8 mb-6">
+            <h2 class="text-2xl font-bold mb-6 text-center">
+                <i class="fas fa-chart-pie text-blue-600 mr-3"></i>Kişisel Skor Raporu
+            </h2>
+            <div id="scores-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Skorlar buraya dinamik olarak yüklenecek -->
+            </div>
+        </div>
+
+        <!-- Grafik Analizi -->
+        <div class="bg-white rounded-lg card-shadow p-8 mb-6">
+            <h3 class="text-xl font-bold mb-4">
+                <i class="fas fa-chart-radar text-green-600 mr-2"></i>Detaylı Analiz Grafiği
+            </h3>
+            <div style="height: 400px;">
+                <canvas id="resultsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Strategi Önerileri -->
+        <div id="strategy-section" class="bg-white rounded-lg card-shadow p-8 mb-6">
+            <!-- Strateji önerileri buraya dinamik olarak yüklenecek -->
+        </div>
+
+        <!-- Eylem Planı -->
+        <div id="action-plan" class="bg-white rounded-lg card-shadow p-8">
+            <!-- Eylem planı buraya dinamik olarak yüklenecek -->
+        </div>
+    </div>
+
+</main>
+
+<footer class="bg-gray-800 text-white py-6 mt-16">
+    <div class="container mx-auto px-4 text-center">
+        <p class="mb-2">© 2025 Ümit Emre Erdoğan - Bilimsel Temelli Hedef Belirleme Kılavuzu</p>
+        <p class="text-sm text-gray-400">Self-Determination Theory • Flow Theory • Goal Setting Theory</p>
+    </div>
+</footer>
+
+<script>
+// Anket Soruları ve Kategorileri
+const questions = [
+    // İçsel Motivasyon (Self-Determination Theory)
+    {
+        id: 1,
+        category: 'intrinsic',
+        question: "Koşu yaparken en çok neyi hissedersiniz?",
+        type: "radio",
+        options: [
+            {text: "Saf zevk ve mutluluk", value: 5},
+            {text: "Başarı hissi", value: 4},
+            {text: "Görev tamamlama", value: 3},
+            {text: "Sosyal onay", value: 2},
+            {text: "Zorunluluk hissi", value: 1}
+        ]
+    },
+    {
+        id: 2,
+        category: 'intrinsic',
+        question: "Kimse bilmese de koşar mıydınız?",
+        type: "radio",
+        options: [
+            {text: "Kesinlikle evet, daha da çok", value: 5},
+            {text: "Evet, aynı sıklıkta", value: 4},
+            {text: "Belki daha az", value: 3},
+            {text: "Çok daha az", value: 2},
+            {text: "Muhtemelen koşmazdım", value: 1}
+        ]
+    },
+    {
+        id: 3,
+        category: 'intrinsic',
+        question: "Koşu bittikten sonra ilk hissettiğiniz şey nedir?",
+        type: "radio",
+        options: [
+            {text: "İçsel doyum ve enerji", value: 5},
+            {text: "Başarı ve gurur", value: 4},
+            {text: "Rahatlama", value: 3},
+            {text: "Yorgunluk", value: 2},
+            {text: "\"Nihayet bitti\" düşüncesi", value: 1}
+        ]
+    },
+    {
+        id: 4,
+        category: 'intrinsic',
+        question: "Koşuyu neden yapıyorsunuz? (En önemli neden)",
+        type: "radio",
+        options: [
+            {text: "Çünkü seviyorum ve zevk alıyorum", value: 5},
+            {text: "Kişisel gelişimim için", value: 4},
+            {text: "Sağlığım için gerekli", value: 3},
+            {text: "Başkaları beklediği için", value: 2},
+            {text: "Kendimi suçlu hissetmemek için", value: 1}
+        ]
+    },
+    {
+        id: 5,
+        category: 'intrinsic',
+        question: "Koşu yapmadığınız günlerde nasıl hissedersiniz?",
+        type: "radio",
+        options: [
+            {text: "Bir şeyler eksik, içimde huzursuzluk", value: 5},
+            {text: "Biraz üzülürüm ama normal", value: 4},
+            {text: "Fark etmem", value: 3},
+            {text: "Rahatlama", value: 2},
+            {text: "İyi hissederim, mola keyifli", value: 1}
+        ]
+    },
+
+    // Flow Potansiyeli (Csikszentmihalyi Theory)
+    {
+        id: 6,
+        category: 'flow',
+        question: "Koşarken zaman nasıl geçiyor?",
+        type: "radio",
+        options: [
+            {text: "Fark etmiyorum, aniden bitiyor", value: 5},
+            {text: "Hızlı geçiyor", value: 4},
+            {text: "Normal", value: 3},
+            {text: "Yavaş geçiyor", value: 2},
+            {text: "Çok yavaş, sürekli saate bakıyorum", value: 1}
+        ]
+    },
+    {
+        id: 7,
+        category: 'flow',
+        question: "Koşu sırasında ne kadar 'çabasızlık' hissedersiniz?",
+        type: "radio",
+        options: [
+            {text: "Sanki vücut kendisi hareket ediyor", value: 5},
+            {text: "Çoğunlukla kolay hissediyor", value: 4},
+            {text: "Bazen kolay bazen zor", value: 3},
+            {text: "Genelde zorlanıyorum", value: 2},
+            {text: "Her adım büyük çaba gerektiriyor", value: 1}
+        ]
+    },
+    {
+        id: 8,
+        category: 'flow',
+        question: "Koşarken dikkatiniz nerede olur?",
+        type: "radio",
+        options: [
+            {text: "Tamamen şu anda, tek odak noktam koşu", value: 5},
+            {text: "Çoğunlukla koşuya odaklanırım", value: 4},
+            {text: "Bazen koşuya bazen başka şeylere", value: 3},
+            {text: "Sürekli başka şeyler düşünürüm", value: 2},
+            {text: "Aklım hep başka yerde", value: 1}
+        ]
+    },
+    {
+        id: 9,
+        category: 'flow',
+        question: "Koşu sırasında kendinizi 'kontrol altında' hissediyor musunuz?",
+        type: "radio",
+        options: [
+            {text: "Tamamen kontrolde, her şey mükemmel", value: 5},
+            {text: "Çoğunlukla kontrolde", value: 4},
+            {text: "Karışık, bazen kontrolde bazen değil", value: 3},
+            {text: "Genelde kontrolü kaybediyorum", value: 2},
+            {text: "Hiç kontrolde değilim", value: 1}
+        ]
+    },
+    {
+        id: 10,
+        category: 'flow',
+        question: "Koşu bittiğinde 'daha fazla yapmak' istediğiniz olur mu?",
+        type: "radio",
+        options: [
+            {text: "Her zaman, daha koşmak istiyorum", value: 5},
+            {text: "Sık sık istiyorum", value: 4},
+            {text: "Bazen", value: 3},
+            {text: "Nadiren", value: 2},
+            {text: "Hiçbir zaman, yeter de artar", value: 1}
+        ]
+    },
+
+    // Hedef Yönelimi (Task vs Ego Orientation)
+    {
+        id: 11,
+        category: 'goal_orientation',
+        question: "Koşudaki 'başarı'yı nasıl tanımlarsınız?",
+        type: "radio",
+        options: [
+            {text: "Kendimi geliştirmek ve öğrenmek", value: 5},
+            {text: "Kişisel hedeflere ulaşmak", value: 4},
+            {text: "İyi bir performans sergilemek", value: 3},
+            {text: "Başkalarından daha iyi olmak", value: 2},
+            {text: "En hızlı/en iyi olmak", value: 1}
+        ]
+    },
+    {
+        id: 12,
+        category: 'goal_orientation',
+        question: "Diğer koşucularla karşılaştığınızda ne düşünürsünüz?",
+        type: "radio",
+        options: [
+            {text: "Onlardan öğrenebileceklerim var mı?", value: 5},
+            {text: "Kendi gelişimime odaklanırım", value: 4},
+            {text: "Performanslarını merak ederim", value: 3},
+            {text: "Onlarla yarıştığımı hissederim", value: 2},
+            {text: "Onları geçmek isterim", value: 1}
+        ]
+    },
+    {
+        id: 13,
+        category: 'goal_orientation',
+        question: "Bir koşuyu 'kötü geçti' diye değerlendirmenizin sebebi ne olur?",
+        type: "radio",
+        options: [
+            {text: "Öğrenmeye odaklanamadıysam", value: 5},
+            {text: "Kendi hedefime ulaşamadıysam", value: 4},
+            {text: "Performansım beklenenden kötüyse", value: 3},
+            {text: "Başkalarından geri kalırsam", value: 2},
+            {text: "En iyi olmayı başaramazsam", value: 1}
+        ]
+    },
+    {
+        id: 14,
+        category: 'goal_orientation',
+        question: "Hangi tür hedefler sizi daha çok motive eder?",
+        type: "radio",
+        options: [
+            {text: "Teknik gelişim ve öğrenme hedefleri", value: 5},
+            {text: "Kişisel rekor hedefleri", value: 4},
+            {text: "Performans standartları", value: 3},
+            {text: "Ranking/sıralama hedefleri", value: 2},
+            {text: "Kazanma/birinci olma hedefleri", value: 1}
+        ]
+    },
+    {
+        id: 15,
+        category: 'goal_orientation',
+        question: "Hatalar/başarısızlıklar karşısında ne yaparsınız?",
+        type: "radio",
+        options: [
+            {text: "Öğrenme fırsatı olarak görürüm", value: 5},
+            {text: "Gelişim sürecinin parçası olarak kabul ederim", value: 4},
+            {text: "Düzeltmeye odaklanırım", value: 3},
+            {text: "Başkalarının ne düşündüğünü merak ederim", value: 2},
+            {text: "Yetersiz olduğumu hissederim", value: 1}
+        ]
+    },
+
+    // Sürdürülebilirlik
+    {
+        id: 16,
+        category: 'sustainability',
+        question: "Koşuyu yaşamınıza nasıl entegre ediyorsunuz?",
+        type: "radio",
+        options: [
+            {text: "Yaşam tarzımın doğal bir parçası", value: 5},
+            {text: "Günlük rutinimin sabit bir parçası", value: 4},
+            {text: "Zamanım olduğunda yapıyorum", value: 3},
+            {text: "Diğer işler bitince kalan zamanda", value: 2},
+            {text: "Zorla kendimi ikna ederek", value: 1}
+        ]
+    },
+    {
+        id: 17,
+        category: 'sustainability',
+        question: "Çevrenizdeki insanlar koşu alışkanlığınıza nasıl bakıyor?",
+        type: "radio",
+        options: [
+            {text: "Destekliyorlar ve teşvik ediyorlar", value: 5},
+            {text: "Anlayışla karşılıyorlar", value: 4},
+            {text: "Nötraller", value: 3},
+            {text: "Biraz şüpheyle bakıyorlar", value: 2},
+            {text: "Engel olmaya çalışıyorlar", value: 1}
+        ]
+    },
+    {
+        id: 18,
+        category: 'sustainability',
+        question: "Motivasyonunuz düştüğünde ne yaparsınız?",
+        type: "radio",
+        options: [
+            {text: "Niçin başladığımı hatırlar, içsel nedenlerimi bulururum", value: 5},
+            {text: "Küçük hedeflerle yeniden başlarım", value: 4},
+            {text: "Arkadaşlarımdan destek alırım", value: 3},
+            {text: "Kendimi zorlarım", value: 2},
+            {text: "Bırakıp daha sonra başlamayı düşünürüm", value: 1}
+        ]
+    },
+    {
+        id: 19,
+        category: 'sustainability',
+        question: "1 yıl sonra koşuyla ilişkinizin nasıl olmasını istiyorsunuz?",
+        type: "radio",
+        options: [
+            {text: "Daha da keyifli ve gelişmiş bir ilişki", value: 5},
+            {text: "Şu anki gibi sürdürebilmek", value: 4},
+            {text: "En azından devam ettirebilmek", value: 3},
+            {text: "Belki daha az ama yapmaya devam", value: 2},
+            {text: "Emin değilim", value: 1}
+        ]
+    },
+    {
+        id: 20,
+        category: 'sustainability',
+        question: "Koşu yapmadığınız uzun dönemlerden sonra nasıl geri dönersiniz?",
+        type: "radio",
+        options: [
+            {text: "Doğal olarak özlemle geri dönerim", value: 5},
+            {text: "Kademeli ve planlı şekilde", value: 4},
+            {text: "Biraz zorlanarak ama dönerim", value: 3},
+            {text: "Çok zorlanırım ama dönerim", value: 2},
+            {text: "Genelde dönmem", value: 1}
+        ]
+    },
+
+    // Hedef Karmaşıklığı Hazırlığı
+    {
+        id: 21,
+        category: 'complexity',
+        question: "Hedef belirlerken hangi yaklaşımı tercih edersiniz?",
+        type: "radio",
+        options: [
+            {text: "Detaylı, çok boyutlu hedefler", value: 5},
+            {text: "Orta seviyede detaylı hedefler", value: 4},
+            {text: "Net ama basit hedefler", value: 3},
+            {text: "Çok basit hedefler", value: 2},
+            {text: "Hedef belirlememeyi tercih ederim", value: 1}
+        ]
+    },
+    {
+        id: 22,
+        category: 'complexity',
+        question: "Planlarınız değiştiğinde nasıl tepki verirsiniz?",
+        type: "radio",
+        options: [
+            {text: "Esnek şekilde adapte olur, hatta keyif alırım", value: 5},
+            {text: "Hızla ayarlarım", value: 4},
+            {text: "Biraz zorlanırım ama ayarlarım", value: 3},
+            {text: "Çok zorlanır, strese girerim", value: 2},
+            {text: "Planları bırakırım", value: 1}
+        ]
+    },
+    {
+        id: 23,
+        category: 'complexity',
+        question: "Aynı anda birden fazla hedefi takip edebilir misiniz?",
+        type: "radio",
+        options: [
+            {text: "Evet, hatta daha motive edici", value: 5},
+            {text: "Evet, organize olduğumda", value: 4},
+            {text: "Bazen, zorlanırım", value: 3},
+            {text: "Çok zor, karıştırıyorum", value: 2},
+            {text: "Hayır, tek hedefe odaklanmalıyım", value: 1}
+        ]
+    },
+    {
+        id: 24,
+        category: 'complexity',
+        question: "Ne kadar sıklıkla hedeflerinizi gözden geçirirsiniz?",
+        type: "radio",
+        options: [
+            {text: "Düzenli olarak, analitik yaklaşımla", value: 5},
+            {text: "Haftalık veya aylık", value: 4},
+            {text: "Ara sıra, ihtiyaç hissettiğimde", value: 3},
+            {text: "Çok nadir", value: 2},
+            {text: "Hiç gözden geçirmem", value: 1}
+        ]
+    },
+    {
+        id: 25,
+        category: 'complexity',
+        question: "Hedeflerinize ulaşmak için ne kadar karmaşık stratejiler geliştirebilirsiniz?",
+        type: "radio",
+        options: [
+            {text: "Çok detaylı, çok adımlı stratejiler", value: 5},
+            {text: "Orta seviyede planlar", value: 4},
+            {text: "Basit planlar", value: 3},
+            {text: "Çok basit adımlar", value: 2},
+            {text: "Plansız, spontane yaklaşım", value: 1}
+        ]
+    }
+];
+
+let currentQuestionIndex = 0;
+let answers = {};
+
+function startQuestionnaire() {
+    document.getElementById('intro-section').classList.add('hidden');
+    document.getElementById('questionnaire-section').classList.remove('hidden');
+    showQuestion(0);
+}
+
+function showQuestion(index) {
+    const question = questions[index];
+    const container = document.getElementById('question-container');
+    
+    let optionsHtml = '';
+    question.options.forEach((option, i) => {
+        const isChecked = answers[question.id] === option.value ? 'checked' : '';
+        optionsHtml += `
+            <label class="flex items-center p-4 border rounded-lg hover:bg-blue-50 cursor-pointer transition duration-200 ${isChecked ? 'bg-blue-50 border-blue-300' : 'border-gray-200'}">
+                <input type="radio" name="question_${question.id}" value="${option.value}" class="mr-3 text-blue-600" ${isChecked} onchange="recordAnswer(${question.id}, ${option.value})">
+                <span class="text-gray-800">${option.text}</span>
+            </label>
+        `;
+    });
+    
+    container.innerHTML = `
+        <div class="fade-in">
+            <div class="mb-6">
+                <span class="text-sm text-blue-600 font-medium">${getCategoryName(question.category)}</span>
+                <h3 class="text-xl font-semibold text-gray-800 mt-2">${question.question}</h3>
+            </div>
+            <div class="space-y-3">
+                ${optionsHtml}
+            </div>
+        </div>
+    `;
+    
+    // Update progress
+    document.getElementById('current-question').textContent = index + 1;
+    document.getElementById('progress-bar').style.width = ((index + 1) / questions.length * 100) + '%';
+    
+    // Update buttons
+    document.getElementById('prev-btn').disabled = index === 0;
+    
+    if (index === questions.length - 1) {
+        document.getElementById('next-btn').classList.add('hidden');
+        document.getElementById('analyze-btn').classList.remove('hidden');
+    } else {
+        document.getElementById('next-btn').classList.remove('hidden');
+        document.getElementById('analyze-btn').classList.add('hidden');
+    }
+    
+    // Enable next button if question is answered
+    document.getElementById('next-btn').disabled = !answers[question.id];
+    document.getElementById('analyze-btn').disabled = Object.keys(answers).length !== questions.length;
+}
+
+function getCategoryName(category) {
+    const names = {
+        'intrinsic': 'İçsel Motivasyon',
+        'flow': 'Flow Potansiyeli',
+        'goal_orientation': 'Hedef Yönelimi',
+        'sustainability': 'Sürdürülebilirlik',
+        'complexity': 'Hedef Karmaşıklığı Hazırlığı'
+    };
+    return names[category];
+}
+
+function recordAnswer(questionId, value) {
+    answers[questionId] = value;
+    const question = questions[currentQuestionIndex];
+    document.getElementById('next-btn').disabled = !answers[question.id];
+    document.getElementById('analyze-btn').disabled = Object.keys(answers).length !== questions.length;
+}
+
+function nextQuestion() {
+    if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        showQuestion(currentQuestionIndex);
+    }
+}
+
+function previousQuestion() {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        showQuestion(currentQuestionIndex);
+    }
+}
+
+function analyzeResults() {
+    const scores = calculateScores();
+    displayResults(scores);
+    
+    // Sonuçlar bölümüne scroll
+    document.getElementById('questionnaire-section').classList.add('hidden');
+    document.getElementById('results-section').classList.remove('hidden');
+    document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function calculateScores() {
+    const categoryScores = {
+        intrinsic: 0,
+        flow: 0,
+        goal_orientation: 0,
+        sustainability: 0,
+        complexity: 0
+    };
+    
+    const categoryCounts = {
+        intrinsic: 0,
+        flow: 0,
+        goal_orientation: 0,
+        sustainability: 0,
+        complexity: 0
+    };
+    
+    // Calculate raw scores
+    questions.forEach(question => {
+        const answer = answers[question.id];
+        if (answer) {
+            categoryScores[question.category] += answer;
+            categoryCounts[question.category]++;
+        }
+    });
+    
+    // Convert to percentages
+    const percentageScores = {};
+    Object.keys(categoryScores).forEach(category => {
+        const maxPossible = categoryCounts[category] * 5; // 5 is max value per question
+        percentageScores[category] = Math.round((categoryScores[category] / maxPossible) * 100);
+    });
+    
+    // Calculate task vs ego orientation
+    const taskOrientation = Math.max(0, percentageScores.goal_orientation);
+    const egoOrientation = Math.max(0, 100 - percentageScores.goal_orientation);
+    
+    return {
+        intrinsic: percentageScores.intrinsic,
+        flow: percentageScores.flow,
+        taskOrientation: taskOrientation,
+        egoOrientation: egoOrientation,
+        sustainability: percentageScores.sustainability,
+        complexity: percentageScores.complexity
+    };
+}
+
+function displayResults(scores) {
+    displayScoreCards(scores);
+    displayChart(scores);
+    displayStrategy(scores);
+    displayActionPlan(scores);
+}
+
+function displayScoreCards(scores) {
+    const container = document.getElementById('scores-container');
+    const scoreData = [
+        { name: 'İçsel Motivasyon', score: scores.intrinsic, icon: 'fas fa-heart', color: 'red' },
+        { name: 'Flow Potansiyeli', score: scores.flow, icon: 'fas fa-water', color: 'blue' },
+        { name: 'Task Odaklılık', score: scores.taskOrientation, icon: 'fas fa-target', color: 'green' },
+        { name: 'Ego Odaklılık', score: scores.egoOrientation, icon: 'fas fa-trophy', color: 'yellow' },
+        { name: 'Sürdürülebilirlik', score: scores.sustainability, icon: 'fas fa-leaf', color: 'emerald' },
+        { name: 'Karmaşıklık Hazırlığı', score: scores.complexity, icon: 'fas fa-cogs', color: 'purple' }
+    ];
+    
+    container.innerHTML = scoreData.map(item => `
+        <div class="text-center p-6 border rounded-lg hover:shadow-lg transition duration-300">
+            <div class="w-20 h-20 mx-auto mb-4 relative score-circle" style="--percentage: ${item.score * 3.6}deg;">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-xl font-bold text-${item.color}-600">${item.score}%</span>
+                </div>
+            </div>
+            <i class="${item.icon} text-2xl text-${item.color}-600 mb-2"></i>
+            <h4 class="font-semibold text-gray-800">${item.name}</h4>
+            <p class="text-sm text-gray-600 mt-1">${getScoreInterpretation(item.score)}</p>
+        </div>
+    `).join('');
+}
+
+function getScoreInterpretation(score) {
+    if (score >= 80) return 'Çok Yüksek';
+    if (score >= 60) return 'Yüksek';
+    if (score >= 40) return 'Orta';
+    if (score >= 20) return 'Düşük';
+    return 'Çok Düşük';
+}
+
+function displayChart(scores) {
+    const ctx = document.getElementById('resultsChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: [
+                'İçsel Motivasyon',
+                'Flow Potansiyeli',
+                'Task Odaklılık',
+                'Sürdürülebilirlik',
+                'Karmaşıklık Hazırlığı',
+                'Ego Odaklılık'
+            ],
+            datasets: [{
+                label: 'Skorlarınız',
+                data: [
+                    scores.intrinsic,
+                    scores.flow,
+                    scores.taskOrientation,
+                    scores.sustainability,
+                    scores.complexity,
+                    scores.egoOrientation
+                ],
+                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                borderColor: 'rgba(59, 130, 246, 1)',
+                borderWidth: 2,
+                pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        stepSize: 20
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+function displayStrategy(scores) {
+    const container = document.getElementById('strategy-section');
+    const strategy = determineStrategy(scores);
+    
+    container.innerHTML = `
+        <h3 class="text-xl font-bold mb-6">
+            <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>Sizin İçin Önerilen Hedef Belirleme Stratejisi
+        </h3>
+        <div class="bg-${strategy.color}-50 border border-${strategy.color}-200 rounded-lg p-6 mb-6">
+            <h4 class="text-lg font-bold text-${strategy.color}-800 mb-3">
+                <i class="${strategy.icon} mr-2"></i>${strategy.name}
+            </h4>
+            <p class="text-${strategy.color}-700 mb-4">${strategy.description}</p>
+            <div class="text-sm text-${strategy.color}-600">
+                <strong>Bu strateji sizin için uygun çünkü:</strong>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                    ${strategy.reasons.map(reason => `<li>${reason}</li>`).join('')}
+                </ul>
+            </div>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                <h5 class="font-semibold text-green-800 mb-2">
+                    <i class="fas fa-check-circle mr-1"></i>Odaklanmanız Gerekenler
+                </h5>
+                <ul class="text-sm text-green-700 space-y-1">
+                    ${strategy.focus.map(item => `<li>• ${item}</li>`).join('')}
+                </ul>
+            </div>
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <h5 class="font-semibold text-red-800 mb-2">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>Kaçınmanız Gerekenler
+                </h5>
+                <ul class="text-sm text-red-700 space-y-1">
+                    ${strategy.avoid.map(item => `<li>• ${item}</li>`).join('')}
+                </ul>
+            </div>
+        </div>
+    `;
+}
+
+function determineStrategy(scores) {
+    // Ana strateji belirleme algoritması
+    if (scores.intrinsic >= 70 && scores.flow >= 60) {
+        return {
+            name: "Flow-Temelli Açık Hedefler Stratejisi",
+            color: "blue",
+            icon: "fas fa-water",
+            description: "Sizin için en uygun yaklaşım, esnek ve keşif odaklı hedefler belirlemek. Bu strateji, içsel motivasyonunuzu ve flow potansiyelinizi maksimize eder.",
+            reasons: [
+                `İçsel motivasyon skorunuz yüksek (%${scores.intrinsic})`,
+                `Flow potansiyeliniz güçlü (%${scores.flow})`,
+                `Task odaklı yaklaşımınız var (%${scores.taskOrientation})`
+            ],
+            focus: [
+                "Süreç odaklı hedefler belirleyin",
+                "Esnek zaman çerçeveleri kullanın",
+                "Keşif ve öğrenmeye odaklanın",
+                "Flow deneyimlerini maksimize edin",
+                "İçsel motivasyon kaynaklarını güçlendirin"
+            ],
+            avoid: [
+                "Katı zaman sınırları",
+                "Sadece sonuç odaklı hedefler",
+                "Başkalarıyla sürekli karşılaştırma",
+                "Çok detaylı planlar",
+                "Dış baskı yaratacak hedefler"
+            ]
+        };
+    } else if (scores.egoOrientation >= 60 && scores.complexity >= 60) {
+        return {
+            name: "Performance-Temelli Spesifik Hedefler Stratejisi",
+            color: "green",
+            icon: "fas fa-trophy",
+            description: "Sizin için uygun yaklaşım, net ve ölçülebilir performance hedefleri. Rekabetçi doğanız ve karmaşık hedefleri yönetme beceriniz bu stratejiyi destekliyor.",
+            reasons: [
+                `Ego odaklılık skorunuz yüksek (%${scores.egoOrientation})`,
+                `Karmaşıklık hazırlığınız iyi (%${scores.complexity})`,
+                `Performance odaklı yaklaşımınız var`
+            ],
+            focus: [
+                "SMART hedefler belirleyin",
+                "Ölçülebilir performans kriterleri",
+                "Rekabetçi ortamlar",
+                "Net zaman çerçeveleri",
+                "Başarı metrikleri takibi"
+            ],
+            avoid: [
+                "Çok genel hedefler",
+                "Ölçülemeyen kriterler",
+                "Sadece süreç odaklı yaklaşım",
+                "Belirsiz zaman dilimeri",
+                "Rekabet olmayan ortamlar"
+            ]
+        };
+    } else if (scores.sustainability >= 70) {
+        return {
+            name: "Sürdürülebilir Kademeli Hedefler Stratejisi",
+            color: "emerald",
+            icon: "fas fa-leaf",
+            description: "Uzun vadeli sürdürülebilirlik odaklı yaklaşım. Yaşam tarzınıza entegre olan, kademeli gelişim sağlayan hedefler sizin için ideal.",
+            reasons: [
+                `Sürdürülebilirlik skorunuz yüksek (%${scores.sustainability})`,
+                "Uzun vadeli düşünce yapınız var",
+                "Yaşam tarzı entegrasyonu güçlü"
+            ],
+            focus: [
+                "Kademeli gelişim hedefleri",
+                "Yaşam tarzı entegrasyonu",
+                "Uzun vadeli vizyon",
+                "Alışkanlık oluşturma",
+                "Sürdürülebilir tempolar"
+            ],
+            avoid: [
+                "Radikal değişiklikler",
+                "Çok hızlı ilerleme hedefleri",
+                "Yaşam tarzını bozan planlar",
+                "Kısa vadeli intensive programlar",
+                "All-or-nothing yaklaşımı"
+            ]
+        };
+    } else if (scores.complexity < 40) {
+        return {
+            name: "Basit Süreç Odaklı Hedefler Stratejisi",
+            color: "purple",
+            icon: "fas fa-step-forward",
+            description: "Size uygun yaklaşım, basit ve net adımlarla ilerleme. Karmaşık planlar yerine, anlaşılır ve takip edilebilir hedefler.",
+            reasons: [
+                `Karmaşıklık yönetiminde gelişim alanınız var (%${scores.complexity})`,
+                "Basit yaklaşımlar daha etkili olacak",
+                "Adım adım ilerleme tercih ediyorsunuz"
+            ],
+            focus: [
+                "Tek bir hedefe odaklanın",
+                "Basit ölçüm kriterleri",
+                "Kısa vadeli milestonlar",
+                "Net eylem adımları",
+                "Düzenli gözden geçirme"
+            ],
+            avoid: [
+                "Çoklu hedefler",
+                "Karmaşık planlar",
+                "Uzun vadeli detaylı stratejiler",
+                "Çok fazla variable",
+                "Analitik yaklaşımlar"
+            ]
+        };
+    } else {
+        return {
+            name: "Hibrit (Karma) Hedefler Stratejisi",
+            color: "indigo",
+            icon: "fas fa-balance-scale",
+            description: "Dengeli yaklaşım sizin için uygun. Hem flow hem performance elementlerini birleştiren, esnek ama yapılandırılmış hedefler.",
+            reasons: [
+                "Skorlarınız dengeli bir profil gösteriyor",
+                "Çok boyutlu yaklaşıma açıksınız",
+                "Farklı stratejileri harmanlayabilirsiniz"
+            ],
+            focus: [
+                "Flow ve performance dengesini kurun",
+                "Esnek ama yapılandırılmış planlar",
+                "Çeşitli hedef tipleri",
+                "Adaptif yaklaşım",
+                "Regular değerlendirmeler"
+            ],
+            avoid: [
+                "Tek boyutlu yaklaşımlar",
+                "Aşırı katılık",
+                "Tamamen belirsiz hedefler",
+                "Çok fazla değişiklik",
+                "Konsistency eksikliği"
+            ]
+        };
+    }
+}
+
+function displayActionPlan(scores) {
+    const container = document.getElementById('action-plan');
+    const plan = createActionPlan(scores);
+    
+    container.innerHTML = `
+        <h3 class="text-xl font-bold mb-6">
+            <i class="fas fa-calendar-alt text-blue-600 mr-2"></i>Kişiselleştirilmiş 12 Haftalık Eylem Planı
+        </h3>
+        
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h4 class="font-semibold text-blue-800 mb-2">
+                    <i class="fas fa-calendar-week mr-1"></i>İlk 4 Hafta: Temel Oluşturma
+                </h4>
+                <ul class="text-sm text-blue-700 space-y-1">
+                    ${plan.phase1.map(item => `<li>• ${item}</li>`).join('')}
+                </ul>
+            </div>
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                <h4 class="font-semibold text-green-800 mb-2">
+                    <i class="fas fa-chart-line mr-1"></i>5-8. Haftalar: Gelişim
+                </h4>
+                <ul class="text-sm text-green-700 space-y-1">
+                    ${plan.phase2.map(item => `<li>• ${item}</li>`).join('')}
+                </ul>
+            </div>
+            <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                <h4 class="font-semibold text-purple-800 mb-2">
+                    <i class="fas fa-star mr-1"></i>9-12. Haftalar: Ustalaşma
+                </h4>
+                <ul class="text-sm text-purple-700 space-y-1">
+                    ${plan.phase3.map(item => `<li>• ${item}</li>`).join('')}
+                </ul>
+            </div>
+        </div>
+        
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+            <h4 class="font-semibold text-yellow-800 mb-3">
+                <i class="fas fa-exclamation-circle mr-1"></i>Önemli Hatırlatmalar
+            </h4>
+            <ul class="text-sm text-yellow-700 space-y-1">
+                <li>• Bu plan sizin mevcut profile göre hazırlanmıştır</li>
+                <li>• 2-3 haftada bir değerlendirme yapın ve gerekirse ayarlayın</li>
+                <li>• Hedefleriniz %100 mükemmel olmak zorunda değil, %80 tutarlılık yeterli</li>
+                <li>• Flow deneyimlerini fark etmeye ve kaydetmeye özen gösterin</li>
+                <li>• Sürdürülebilirlik her zaman performanstan önce gelir</li>
+            </ul>
+        </div>
+        
+        <div class="mt-8 text-center">
+            <p class="text-gray-600 mb-4">Bu analiz 50+ bilimsel araştırma temelinde hazırlanmıştır.</p>
+            <p class="text-sm text-gray-500">
+                <strong>Kaynaklar:</strong> Self-Determination Theory (Deci & Ryan) • Flow Theory (Csikszentmihalyi) • Goal Setting Theory (Locke & Latham) • Meta-analiz bulgular
+            </p>
+        </div>
+    `;
+}
+
+function createActionPlan(scores) {
+    // Skorlara göre farklı eylem planları
+    if (scores.intrinsic >= 70 && scores.flow >= 60) {
+        return {
+            phase1: [
+                "Flow anlarını fark etme ve kaydetme pratiği",
+                "Haftalık 3 keyif odaklı koşu deneyimi",
+                "Zorlanma derecesi (1-10) takibi",
+                "Dikkat odaklama egzersizleri"
+            ],
+            phase2: [
+                "Flow durumunu uzatma teknikleri",
+                "Çeşitli ortamlarda koşu denemeleri",
+                "Süreç hedeflerini belirleme ve takip",
+                "İçsel motivasyon kaynaklarını güçlendirme"
+            ],
+            phase3: [
+                "Optimal challenge-skill dengesini bulma",
+                "Flow-performans entegrasyonu",
+                "Uzun vadeli visyon oluşturma",
+                "Mentoring ve paylaşım döngüsü"
+            ]
+        };
+    } else if (scores.egoOrientation >= 60) {
+        return {
+            phase1: [
+                "Baseline performans ölçümleri",
+                "SMART hedefler belirleme",
+                "Haftalık progress tracking sistemi",
+                "Rekabetçi ortam oluşturma"
+            ],
+            phase2: [
+                "Performance benchmarks belirleme",
+                "Teknik gelişim alanları tespiti",
+                "Yarış/test deneyimleri",
+                "Data analizi ve optimizasyon"
+            ],
+            phase3: [
+                "İleri seviye performance hedefleri",
+                "Peer comparison ve ranking",
+                "Expertise gelişimi",
+                "Leadership rolleri alma"
+            ]
+        };
+    } else {
+        return {
+            phase1: [
+                "Basit günlük koşu rutini kurma",
+                "Minimum viable hedefler",
+                "Habit tracking basit sistem",
+                "Pozitif reinforcement döngüleri"
+            ],
+            phase2: [
+                "Kademeli zorluk artışı",
+                "Sosyal destek sistemleri kurma",
+                "Milestone kutlamaları",
+                "Adaptasyon ve esneklik"
+            ],
+            phase3: [
+                "Sürdürülebilir uzun vadeli vizyon",
+                "Yaşam tarzı entegrasyonu",
+                "Community building",
+                "Kişisel sistem optimizasyonu"
+            ]
+        };
+    }
+}
+</script>
+
+</body>
+</html>
+    <script id="html_badge_script1">
+        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
+            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDr7%2BMVYesZdShF6qzsXDvufzjsIUY%2BeXzShWjj6CfbPWR1mS1ID5KwCprLeNMIrN22utCFTzG98HkXK3JNsQHd55ZUqEVGyaf6F7gbyFVfo2ysaSIiyEdvdPNv0aH4PtgfJGTVsJfxyHESXgw3fJmyrbAP%2FW1duAM5MkJv2yfJm8JtCGMcTJvpqc9VcDp8%2FyUjWinhpDspyoGZq%2BE75JnDAMnFY8soL7hKXJsUpNgbJtQ3sodobH80wui3a90JIwLRDZwwWbuf9UEG1teEi%2FKjqSfEftcrWhJiwlWLnIWWK0NjnXKi0ltSUIlO7bfzBZ4BU2p%2FMUknhDHpkWDx%2BFxNfFm7YJBdPska7upmrdXSOcDKITbJwzFvzMZAjVHBqHskD16ld9o5ARqBu3GDVpzSxeUnMtp8g355ewjT1TAlUONklV87w4rUAG%2FYBhnno2jBhKYSuk11%2FINTCiBafr7rfMjDxsEbd3NzUqXIFiCIQocZbp0wOZZGPUQWjqLJDAXLCRuYx4MfL9%2F%2FTvmA5AKKk%3D";
+        window.__genspark_locale = "en-US";
+        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDr7+MVYesZdShF6qzsXDvufzjsIUY+eXzShWjj6CfbPWR1mS1ID5KwCprLeNMIrN22utCFTzG98HkXK3JNsQHd55ZUqEVGyaf6F7gbyFVfo2ysaSIiyEdvdPNv0aH4PtgfJGTVsJfxyHESXgw3fJmyrbAP/W1duAM5MkJv2yfJm8JtCGMcTJvpqc9VcDp8/yUjWinhpDspyoGZq+E75JnDAMnFY8soL7hKXJsUpNgbJtQ3sodobH80wui3a90JIwLRDZwwWbuf9UEG1teEi/KjqSfEftcrWhJiwlWLnIWWK0NjnXKi0ltSUIlO7bfzBZ4BU2p/MUknhDHpkWDx+FxNfFm7YJBdPska7upmrdXSOcDKITbJwzFvzMZAjVHBqHskD16ld9o5ARqBu3GDVpzSxeUnMtp8g355ewjT1TAlUONklV87w4rUAG/YBhnno2jBhKYSuk11/INTCiBafr7rfMjDxsEbd3NzUqXIFiCIQocZbp0wOZZGPUQWjqLJDAXLCRuYx4MfL9//TvmA5AKKk=";
+    </script>
+    
+    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+    
